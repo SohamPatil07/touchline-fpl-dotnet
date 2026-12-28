@@ -1,0 +1,50 @@
+@model TouchlineFpl.Models.Player
+@{
+    bool isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Player" : "Add Player";
+    string formAction = isEdit ? $"/admin/players/{Model.Id}/edit" : "/admin/players/new";
+}
+
+<h2 class="mb-3">@ViewData["Title"]</h2>
+
+<form method="post" action="@formAction" class="card p-4" style="max-width: 500px;">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" placeholder="e.g. Mohamed Salah" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Club" class="form-label"></label>
+        <input asp-for="Club" class="form-control" placeholder="e.g. Liverpool" />
+        <span asp-validation-for="Club" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Position" class="form-label"></label>
+        <select asp-for="Position" asp-items="Html.GetEnumSelectList<TouchlineFpl.Models.Position>()" class="form-select"></select>
+        <span asp-validation-for="Position" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Price" class="form-label">Price (4.0 - 15.0)</label>
+        <input asp-for="Price" type="number" step="0.1" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TotalPoints" class="form-label">Total Points</label>
+        <input asp-for="TotalPoints" type="number" class="form-control" />
+        <span asp-validation-for="TotalPoints" class="text-danger small"></span>
+    </div>
+
+    <div class="form-check mb-3">
+        <input asp-for="Available" class="form-check-input" />
+        <label asp-for="Available" class="form-check-label">Available</label>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save Player</button>
+        <a href="/players" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
