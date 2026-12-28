@@ -3,13 +3,15 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using TouchlineFpl.Data;
+using TouchlineFpl.Repositories;
+using TouchlineFpl.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. MVC + Razor Views
 builder.Services.AddControllersWithViews();
 
-// 2. MySQL Database Connection (same 'fantasy_pl' DB as Java project)
+// 2. MySQL Database Connection
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -54,6 +56,8 @@ builder.Services.AddAuthorization();
 // builder.Services.AddScoped<PlayerService>();
 // builder.Services.AddScoped<TeamService>();
 // builder.Services.AddScoped<LeagueSettingsService>();
+builder.Services.AddScoped<PlayerRepository>();
+builder.Services.AddScoped<PlayerService>();
 
 var app = builder.Build();
 
