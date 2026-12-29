@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TouchlineFpl.Models;
 using TouchlineFpl.Services;
@@ -5,7 +6,7 @@ using TouchlineFpl.Services;
 namespace TouchlineFpl.Controllers;
 
 // TODO: Uncomment [Authorize] after AuthController is merged into main
-// [Authorize]
+//[Authorize]
 public class PlayerController : Controller
 {
     private readonly PlayerService _service;
