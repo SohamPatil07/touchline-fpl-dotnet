@@ -1,0 +1,83 @@
+@model TouchlineFpl.DTOs.UserTeamViewModel
+@{
+    ViewData["Title"] = $"User Team - {Model.User.Name}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>@Model.User.Name — Team Details</h2>
+        <p class="text-muted mb-0">@Model.User.Email (@Model.User.Role)</p>
+    </div>
+    <a href="/admin/users" class="btn btn-secondary">Back to Users</a>
+</div>
+
+@if (Model.Team == null)
+{
+    <div class="alert alert-warning">
+        This user has not created a fantasy team yet.
+    </div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3">
+                <div class="text-muted small">Team Name</div>
+                <div class="fs-5 fw-bold">@Model.Team.Name</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3">
+                <div class="text-muted small">Total Squad Cost</div>
+                <div class="fs-5 fw-bold">£@Model.TotalCost m</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3">
+                <div class="text-muted small">Remaining Budget (of £@Model.Budget m)</div>
+                <div class="fs-5 fw-bold @(Model.RemainingBudget < 0 ? "text-danger" : "text-success")">
+                    £@Model.RemainingBudget m
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3">
+                <div class="text-muted small">Total Points</div>
+                <div class="fs-5 fw-bold text-primary">@Model.TotalPoints</div>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Players.Any())
+    {
+        <div class="alert alert-info">This fantasy team currently has no selected players.</div>
+    }
+    else
+    {
+        <table class="table table-striped table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Player</th>
+                    <th>Club</th>
+                    <th>Position</th>
+                    <th>Price (£m)</th>
+                    <th>Total Points</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Players)
+                {
+                    <tr>
+                        <td>@p.Name</td>
+                        <td>@p.Club</td>
+                        <td><span class="badge bg-secondary">@p.Position</span></td>
+                        <td>£@p.Price</td>
+                        <td>@p.TotalPoints</td>
+                        <td>@(p.Available ? "Available" : "Unavailable")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}

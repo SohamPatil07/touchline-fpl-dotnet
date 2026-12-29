@@ -58,6 +58,11 @@ builder.Services.AddAuthorization();
 // builder.Services.AddScoped<LeagueSettingsService>();
 builder.Services.AddScoped<PlayerRepository>();
 builder.Services.AddScoped<PlayerService>();
+builder.Services.AddScoped<LeagueSettingsRepository>();
+builder.Services.AddScoped<LeagueSettingsService>();
+builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<FantasyTeamRepository>();
+builder.Services.AddScoped<AdminUserService>();
 
 var app = builder.Build();
 
