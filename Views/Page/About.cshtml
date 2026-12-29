@@ -1,0 +1,51 @@
+@model TouchlineFpl.Models.LeagueSettings
+@{
+    ViewData["Title"] = "About Touchline FPL";
+}
+
+<div class="mb-4">
+    <h2>About Touchline FPL</h2>
+    <p class="text-muted">Build your 11-player Fantasy Premier League squad within the current league rules.</p>
+</div>
+
+<div class="card shadow-sm" style="max-width: 650px;">
+    <div class="card-header bg-dark text-white">
+        Current League Rules
+    </div>
+    <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Total Squad Size</span>
+                <strong>11 Players (1 GK + 10 Outfield)</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Total Budget</span>
+                <strong>£@Model.Budget m</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Goalkeepers (GK)</span>
+                <strong>1</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Defenders (DEF)</span>
+                <strong>@Model.MinDef – @Model.MaxDef</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Midfielders (MID)</span>
+                <strong>@Model.MinMid – @Model.MaxMid</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Forwards (FWD)</span>
+                <strong>@Model.MinFwd – @Model.MaxFwd</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Max Players Per Club</span>
+                <strong>@Model.MaxPerClub</strong>
+            </li>
+        </ul>
+    </div>
+    <div class="card-footer d-flex gap-2">
+        <a href="/players" class="btn btn-primary">Browse Players</a>
+        <a href="/" class="btn btn-outline-secondary">Home</a>
+    </div>
+</div>
