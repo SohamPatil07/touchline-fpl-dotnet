@@ -1,0 +1,65 @@
+@model List<TouchlineFpl.DTOs.AdminUserViewModel>
+@{
+    ViewData["Title"] = "Admin - Users";
+}
+
+<h2 class="mb-3">Registered Users</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped table-bordered align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Fantasy Team</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            bool isAdmin = u.Role.Equals("ADMIN", StringComparison.OrdinalIgnoreCase);
+            bool hasTeam = !string.IsNullOrEmpty(u.TeamName);
+
+            <tr>
+                <td>@u.Id</td>
+                <td>@u.Name</td>
+                <td>@u.Email</td>
+                <td>
+                    <span class="badge @(isAdmin ? "bg-danger" : "bg-secondary")">
+                        @u.Role
+                    </span>
+                </td>
+                <td>@(u.TeamName ?? "No Team")</td>
+                <td>
+                    @if (hasTeam)
+                    {
+                        <a href="/admin/users/@u.Id/team" class="btn btn-sm btn-info text-white">View Team</a>
+                    }
+                    @if (!isAdmin)
+                    {
+                        <form method="post" action="/admin/users/@u.Id/delete" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Are you sure you want to delete this user?');">Delete</button>
+                        </form>
+                    }
+                    @if (!hasTeam && isAdmin)
+                    {
+                        <span class="text-muted small">Protected</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
