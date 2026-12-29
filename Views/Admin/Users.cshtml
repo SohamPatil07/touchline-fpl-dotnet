@@ -3,10 +3,7 @@
     ViewData["Title"] = "Admin - Users";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Registered Users</h2>
-    <a href="/admin/settings" class="btn btn-outline-dark">League Settings</a>
-</div>
+<h2 class="mb-3">Registered Users</h2>
 
 @if (TempData["Success"] != null)
 {
@@ -32,22 +29,35 @@
     <tbody>
         @foreach (var u in Model)
         {
+            bool isAdmin = u.Role.Equals("ADMIN", StringComparison.OrdinalIgnoreCase);
+            bool hasTeam = !string.IsNullOrEmpty(u.TeamName);
+
             <tr>
                 <td>@u.Id</td>
                 <td>@u.Name</td>
                 <td>@u.Email</td>
                 <td>
-                    <span class="badge @(u.Role.Equals("ADMIN", StringComparison.OrdinalIgnoreCase) ? "bg-danger" : "bg-secondary")">
+                    <span class="badge @(isAdmin ? "bg-danger" : "bg-secondary")">
                         @u.Role
                     </span>
                 </td>
                 <td>@(u.TeamName ?? "No Team")</td>
                 <td>
-                    <a href="/admin/users/@u.Id/team" class="btn btn-sm btn-info text-white">View Team</a>
-                    <form method="post" action="/admin/users/@u.Id/delete" style="display:inline;">
-                        <button type="submit" class="btn btn-sm btn-danger"
-                                onclick="return confirm('Are you sure you want to delete this user?');">Delete</button>
-                    </form>
+                    @if (hasTeam)
+                    {
+                        <a href="/admin/users/@u.Id/team" class="btn btn-sm btn-info text-white">View Team</a>
+                    }
+                    @if (!isAdmin)
+                    {
+                        <form method="post" action="/admin/users/@u.Id/delete" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Are you sure you want to delete this user?');">Delete</button>
+                        </form>
+                    }
+                    @if (!hasTeam && isAdmin)
+                    {
+                        <span class="text-muted small">Protected</span>
+                    }
                 </td>
             </tr>
         }
