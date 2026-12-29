@@ -4,7 +4,6 @@ using TouchlineFpl.Models;
 
 namespace TouchlineFpl.Repositories;
 
-// Temporary clean repository for PageController until feature/auth merges
 public class UserRepository
 {
     private readonly AppDbContext _db;
@@ -12,6 +11,18 @@ public class UserRepository
     public UserRepository(AppDbContext db)
     {
         _db = db;
+    }
+
+    public User? FindByEmail(string email)
+    {
+        return _db.Users.FirstOrDefault(u => u.Email == email);
+    }
+
+    public User Save(User user)
+    {
+        _db.Users.Add(user);
+        _db.SaveChanges();
+        return user;
     }
 
     public List<User> GetAll()

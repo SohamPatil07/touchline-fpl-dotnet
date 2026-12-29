@@ -63,6 +63,8 @@ builder.Services.AddScoped<LeagueSettingsService>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<FantasyTeamRepository>();
 builder.Services.AddScoped<AdminUserService>();
+builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<UserService>();
 
 var app = builder.Build();
 
