@@ -1,0 +1,93 @@
+@model TouchlineFpl.DTOs.TeamDetailsViewModel
+@{
+    ViewData["Title"] = Model.Team.Name;
+    var selectedIds = Model.Team.TeamPlayers.Select(tp => tp.PlayerId).ToHashSet();
+}
+
+<h2>@Model.Team.Name</h2>
+<p>Budget Remaining: <strong>@Model.Team.BudgetRemaining.ToString("0.0")</strong> | Squad: <strong>@Model.Team.TeamPlayers.Count / @Model.MaxSquadSize</strong></p>
+
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
+
+<h4>Current Squad</h4>
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Player</th>
+            <th>Position</th>
+            <th>Club</th>
+            <th>Price</th>
+            <th>Role</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var tp in Model.Team.TeamPlayers)
+    {
+        <tr>
+            <td>@tp.Player?.Name</td>
+            <td>@tp.Player?.Position</td>
+            <td>@tp.Player?.Club</td>
+            <td>@tp.Player?.Price.ToString("0.0")</td>
+            <td>
+                @if (tp.IsCaptain) { <span class="badge bg-warning text-dark">C</span> }
+                @if (tp.IsViceCaptain) { <span class="badge bg-secondary">VC</span> }
+            </td>
+            <td class="text-end">
+                <form asp-action="SetCaptain" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="teamId" value="@Model.Team.Id" />
+                    <input type="hidden" name="playerId" value="@tp.PlayerId" />
+                    <button class="btn btn-sm btn-outline-warning">Captain</button>
+                </form>
+                <form asp-action="SetCaptain" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="teamId" value="@Model.Team.Id" />
+                    <input type="hidden" name="playerId" value="@tp.PlayerId" />
+                    <input type="hidden" name="viceCaptain" value="true" />
+                    <button class="btn btn-sm btn-outline-secondary">VC</button>
+                </form>
+                <form asp-action="RemovePlayer" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="teamId" value="@Model.Team.Id" />
+                    <input type="hidden" name="playerId" value="@tp.PlayerId" />
+                    <button class="btn btn-sm btn-outline-danger">Remove</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<h4>Add Players</h4>
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Player</th>
+            <th>Position</th>
+            <th>Club</th>
+            <th>Price</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var p in Model.AvailablePlayers.Where(p => !selectedIds.Contains(p.Id)))
+    {
+        <tr>
+            <td>@p.Name</td>
+            <td>@p.Position</td>
+            <td>@p.Club</td>
+            <td>@p.Price.ToString("0.0")</td>
+            <td class="text-end">
+                <form asp-action="AddPlayer" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="teamId" value="@Model.Team.Id" />
+                    <input type="hidden" name="playerId" value="@p.Id" />
+                    <button class="btn btn-sm btn-success">Add</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,0 +1,40 @@
+@model IEnumerable<TouchlineFpl.Models.FantasyTeam>
+@{
+    ViewData["Title"] = "My Teams";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>My Teams</h2>
+    <a asp-action="Create" class="btn btn-primary">Create Team</a>
+</div>
+
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Squad Size</th>
+            <th>Budget Left</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var team in Model)
+    {
+        <tr>
+            <td>@team.Name</td>
+            <td>@team.TeamPlayers.Count</td>
+            <td>@team.BudgetRemaining.ToString("0.0")</td>
+            <td class="text-end">
+                <a asp-action="Details" asp-route-id="@team.Id" class="btn btn-sm btn-outline-primary">Manage</a>
+                <a asp-action="Edit" asp-route-id="@team.Id" class="btn btn-sm btn-outline-secondary">Rename</a>
+                <form asp-action="Delete" asp-route-id="@team.Id" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
