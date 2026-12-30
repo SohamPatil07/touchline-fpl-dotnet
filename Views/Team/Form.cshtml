@@ -1,19 +1,124 @@
 @model TouchlineFpl.DTOs.TeamFormViewModel
 @{
     var isEdit = Model.Id.HasValue;
-    ViewData["Title"] = isEdit ? "Rename Team" : "Create Team";
+    ViewData["Title"] = isEdit ? "Edit Team" : "Create Team";
+    var settings = ViewBag.Settings as TouchlineFpl.Models.LeagueSettings ?? new TouchlineFpl.Models.LeagueSettings();
+    var players = ViewBag.Players as List<TouchlineFpl.Models.Player> ?? new List<TouchlineFpl.Models.Player>();
+    var selectedSet = Model.PlayerIds.ToHashSet();
+    string formAction = isEdit ? "/team/edit" : "/team/new";
 }
 
-<h2>@ViewData["Title"]</h2>
+<h2 class="mb-3">@ViewData["Title"]</h2>
 
-<form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
-    @Html.AntiForgeryToken()
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label"></label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+<div class="card p-3 mb-3">
+    <div class="fw-bold mb-1" style="color: var(--tl-yellow);">League Rules</div>
+    <div class="small text-muted">
+        Squad Size: <strong>11 to 15 players</strong> &bull;
+        Budget Cap: <strong>£@settings.Budget.ToString("0.0")m</strong> &bull;
+        Minimum Formation: <strong>1 GK</strong>, <strong>@settings.MinDef+ DEF</strong>, <strong>@settings.MinMid+ MID</strong>, <strong>@settings.MinFwd+ FWD</strong> &bull;
+        Max per Club: <strong>@settings.MaxPerClub</strong>
     </div>
-    <button type="submit" class="btn btn-primary">Save</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<form action="@formAction" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="card p-3 mb-3 sticky-top" style="top: 10px; z-index: 10;">
+        <div class="row align-items-end g-3">
+            <div class="col-md-4">
+                <label asp-for="Name" class="form-label mb-1">Team Name</label>
+                <input asp-for="Name" class="form-control" placeholder="e.g. Touchline United" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="col-md-5">
+                <div class="small text-muted">Live Selection</div>
+                <div class="fw-bold" id="liveSummary">
+                    Selected: <span id="selCount">0</span> / 11–15 &nbsp;|&nbsp;
+                    Budget Left: £<span id="selBudget">@settings.Budget.ToString("0.0")</span>m
+                </div>
+                <div class="small text-muted" id="posCounts">GK: 0 | DEF: 0 | MID: 0 | FWD: 0</div>
+            </div>
+            <div class="col-md-3 text-md-end">
+                <button type="submit" class="btn-tl-yellow">Save Team</button>
+                <a href="/team" class="btn-tl-outline ms-1">Cancel</a>
+            </div>
+        </div>
+    </div>
+
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th style="width: 60px;">Pick</th>
+                <th>Name</th>
+                <th>Club</th>
+                <th>Position</th>
+                <th>Price</th>
+                <th>Points</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in players)
+            {
+                bool isChecked = selectedSet.Contains(p.Id);
+                <tr>
+                    <td class="text-center">
+                        <input type="checkbox"
+                               class="form-check-input player-pick"
+                               name="PlayerIds"
+                               value="@p.Id"
+                               data-price="@p.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                               data-pos="@p.Position"
+                               checked="@isChecked" />
+                    </td>
+                    <td>@p.Name</td>
+                    <td>@p.Club</td>
+                    <td><span class="badge bg-secondary">@p.Position</span></td>
+                    <td>£@p.Price.ToString("0.0")m</td>
+                    <td>@p.TotalPoints</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="mt-3">
+        <button type="submit" class="btn-tl-yellow">Save Team</button>
+        <a href="/team" class="btn-tl-outline ms-2">Cancel</a>
+    </div>
 </form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const budgetCap = @settings.Budget.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            const boxes = document.querySelectorAll('.player-pick');
+            const selCount = document.getElementById('selCount');
+            const selBudget = document.getElementById('selBudget');
+            const posCounts = document.getElementById('posCounts');
+
+            function refresh() {
+                let count = 0, cost = 0;
+                const pos = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
+                boxes.forEach(b => {
+                    if (b.checked) {
+                        count++;
+                        cost += parseFloat(b.dataset.price || '0');
+                        if (pos[b.dataset.pos] !== undefined) pos[b.dataset.pos]++;
+                    }
+                });
+                selCount.textContent = count;
+                selBudget.textContent = (budgetCap - cost).toFixed(1);
+                posCounts.textContent = `GK: ${pos.GK} | DEF: ${pos.DEF} | MID: ${pos.MID} | FWD: ${pos.FWD}`;
+            }
+
+            boxes.forEach(b => b.addEventListener('change', refresh));
+            refresh();
+        })();
+    </script>
+}

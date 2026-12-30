@@ -1,8 +1,80 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="tl-hero">
+    <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+            <div class="tl-eyebrow">Your game. Your call.</div>
+            <h1 class="tl-hero-title">
+                Build your team.
+                <span class="tl-accent">Own the season.</span>
+            </h1>
+            <p class="tl-hero-sub">
+                Pick your starting eleven, stay within budget and climb the table.
+                Every decision makes the difference.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/register" class="btn-tl-yellow">Get Started &#8599;</a>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="tl-pitch-card">
+                <div class="tl-pitch-header">
+                    <span>The Manager's View</span>
+                    <span>&#8226; Ready</span>
+                </div>
+
+                <div class="tl-pitch-field">
+                    <div class="tl-pitch-row">
+                        <span class="tl-player-node"><span class="tl-node-dot"></span> ST</span>
+                        <span class="tl-player-node"><span class="tl-node-dot"></span> ST</span>
+                        <span class="tl-player-node"><span class="tl-node-dot"></span> ST</span>
+                    </div>
+                    <div class="tl-pitch-row">
+                        <span class="tl-player-node"><span class="tl-node-dot"></span> MID</span>
+                        <span class="tl-player-node"><span class="tl-node-dot"></span> MID</span>
+                        <span class="tl-player-node"><span class="tl-node-dot"></span> MID</span>
+                    </div>
+                    <div class="tl-pitch-row">
+                        <span class="tl-player-node"><span class="tl-node-dot"></span> DEF</span>
+                        <span class="tl-player-node"><span class="tl-node-dot"></span> DEF</span>
+                        <span class="tl-player-node"><span class="tl-node-dot"></span> DEF</span>
+                        <span class="tl-player-node"><span class="tl-node-dot"></span> DEF</span>
+                    </div>
+                    <div class="tl-pitch-row">
+                        <span class="tl-player-node"><span class="tl-node-dot gk"></span> GOALKEEPER</span>
+                    </div>
+                </div>
+
+                <div class="tl-pitch-footer">
+                    <span class="text-white-50">Formation 4-3-3</span>
+                    <span style="color: var(--tl-yellow);">11 Players</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-5">
+        <div class="col-md-4">
+            <div class="tl-feature-card">
+                <h5>&#9917; Pick your XI</h5>
+                <p>Build a balanced squad of 11 players with at most 3 from any single club.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="tl-feature-card">
+                <h5>&#9670; Beat the budget</h5>
+                <p>Make every credit count and plan your transfers within the 80.0 budget.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="tl-feature-card">
+                <h5>&#8599; Chase the points</h5>
+                <p>Track player points and keep improving your starting lineup every week.</p>
+            </div>
+        </div>
+    </div>
+</section>

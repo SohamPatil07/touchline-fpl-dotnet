@@ -43,6 +43,6 @@ public class UserService
             return null;
         }
 
-        return _jwt.Create(user.Email, user.Role);
+        return _jwt.Create(user.Id, user.Email, user.Role);
     }
 }

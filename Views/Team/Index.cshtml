@@ -1,40 +1,93 @@
-@model IEnumerable<TouchlineFpl.Models.FantasyTeam>
+@model TouchlineFpl.Models.FantasyTeam?
 @{
-    ViewData["Title"] = "My Teams";
+    ViewData["Title"] = "My Team";
+    var settings = ViewBag.Settings as TouchlineFpl.Models.LeagueSettings ?? new TouchlineFpl.Models.LeagueSettings();
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>My Teams</h2>
-    <a asp-action="Create" class="btn btn-primary">Create Team</a>
-</div>
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
 
-@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (Model == null)
+{
+    <div class="card p-4 text-center">
+        <h2 class="mb-2">You don't have a fantasy team yet</h2>
+        <p class="text-muted mb-3">
+            Pick 11 to 15 players within a £@settings.Budget.ToString("0.0")m budget
+            (at least 1 GK, @settings.MinDef DEF, @settings.MinMid MID, @settings.MinFwd FWD, max @settings.MaxPerClub per club).
+        </p>
+        <div>
+            <a href="/team/new" class="btn-tl-yellow">Create Team &#8599;</a>
+        </div>
+    </div>
+}
+else
+{
+    var players = Model.Picks.Select(p => p.Player).Where(p => p != null).ToList();
+    var totalCost = players.Sum(p => p!.Price);
+    var remaining = settings.Budget - totalCost;
+    var totalPoints = players.Sum(p => p!.TotalPoints);
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Squad Size</th>
-            <th>Budget Left</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-    @foreach (var team in Model)
-    {
-        <tr>
-            <td>@team.Name</td>
-            <td>@team.TeamPlayers.Count</td>
-            <td>@team.BudgetRemaining.ToString("0.0")</td>
-            <td class="text-end">
-                <a asp-action="Details" asp-route-id="@team.Id" class="btn btn-sm btn-outline-primary">Manage</a>
-                <a asp-action="Edit" asp-route-id="@team.Id" class="btn btn-sm btn-outline-secondary">Rename</a>
-                <form asp-action="Delete" asp-route-id="@team.Id" method="post" class="d-inline">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                </form>
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>@Model.Name</h2>
+        <div class="d-flex gap-2">
+            <a href="/team/edit" class="btn-tl-yellow">Edit Team</a>
+            <form action="/team/delete" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger">Delete Team</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Squad Size</div>
+                <div class="fs-5 fw-bold">@players.Count / 15</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Total Cost</div>
+                <div class="fs-5 fw-bold">£@totalCost.ToString("0.0")m</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Budget Remaining</div>
+                <div class="fs-5 fw-bold">£@remaining.ToString("0.0")m</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Total Points</div>
+                <div class="fs-5 fw-bold">@totalPoints</div>
+            </div>
+        </div>
+    </div>
+
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Player</th>
+                <th>Club</th>
+                <th>Position</th>
+                <th>Price</th>
+                <th>Points</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in players)
+            {
+                <tr>
+                    <td>@p!.Name</td>
+                    <td>@p.Club</td>
+                    <td><span class="badge bg-secondary">@p.Position</span></td>
+                    <td>£@p.Price.ToString("0.0")m</td>
+                    <td>@p.TotalPoints</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

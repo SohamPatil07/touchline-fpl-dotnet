@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TouchlineFpl.Models;
 using TouchlineFpl.Services;
@@ -25,7 +26,7 @@ public class PageController : Controller
     }
 
     // GET /admin/users
-    // TODO: Add [Authorize(Roles = "ADMIN")] after AuthController is merged into main
+    [Authorize(Roles = "ADMIN")]
     [HttpGet("/admin/users")]
     public IActionResult AdminUsers()
     {
@@ -34,7 +35,7 @@ public class PageController : Controller
     }
 
     // GET /admin/users/{id}/team
-    // TODO: Add [Authorize(Roles = "ADMIN")] after AuthController is merged into main
+    [Authorize(Roles = "ADMIN")]
     [HttpGet("/admin/users/{id:long}/team")]
     public IActionResult UserTeam(long id)
     {
@@ -48,7 +49,7 @@ public class PageController : Controller
     }
 
     // POST /admin/users/{id}/delete
-    // TODO: Add [Authorize(Roles = "ADMIN")] after AuthController is merged into main
+    [Authorize(Roles = "ADMIN")]
     [HttpPost("/admin/users/{id:long}/delete")]
     public IActionResult DeleteUser(long id)
     {
@@ -79,7 +80,7 @@ public class PageController : Controller
     }
 
     // GET /admin/settings
-    // TODO: Add [Authorize(Roles = "ADMIN")] after AuthController is merged into main
+    [Authorize(Roles = "ADMIN")]
     [HttpGet("/admin/settings")]
     public IActionResult Settings()
     {
@@ -88,7 +89,7 @@ public class PageController : Controller
     }
 
     // POST /admin/settings
-    // TODO: Add [Authorize(Roles = "ADMIN")] after AuthController is merged into main
+    [Authorize(Roles = "ADMIN")]
     [HttpPost("/admin/settings")]
     public IActionResult SaveSettings(LeagueSettings settings)
     {

@@ -5,8 +5,7 @@ using TouchlineFpl.Services;
 
 namespace TouchlineFpl.Controllers;
 
-// TODO: Uncomment [Authorize] after AuthController is merged into main
-//[Authorize]
+[Authorize]
 public class PlayerController : Controller
 {
     private readonly PlayerService _service;
@@ -37,7 +36,7 @@ public class PlayerController : Controller
 
 
     // 2. Show empty form to add a player: GET /admin/players/new
-    // TODO: Add [Authorize(Roles = "ADMIN")] later
+    [Authorize(Roles = "ADMIN")]
     [HttpGet("/admin/players/new")]
     public IActionResult Create()
     {
@@ -47,6 +46,7 @@ public class PlayerController : Controller
 
 
     // 3. Show pre-filled form to edit a player: GET /admin/players/5/edit
+    [Authorize(Roles = "ADMIN")]
     [HttpGet("/admin/players/{id:long}/edit")]
     public IActionResult Edit(long id)
     {
@@ -57,6 +57,7 @@ public class PlayerController : Controller
 
 
     // 4. Save new or edited player: POST /admin/players/new or /admin/players/5/edit
+    [Authorize(Roles = "ADMIN")]
     [HttpPost("/admin/players/new")]
     [HttpPost("/admin/players/{id:long}/edit")]
     public IActionResult Save(long? id, Player player)
@@ -73,6 +74,7 @@ public class PlayerController : Controller
 
 
     // 5. Delete a player: POST /admin/players/5/delete
+    [Authorize(Roles = "ADMIN")]
     [HttpPost("/admin/players/{id:long}/delete")]
     public IActionResult Delete(long id)
     {

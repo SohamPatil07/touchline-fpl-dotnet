@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TouchlineFpl.DTOs;
 using TouchlineFpl.Models;
 using TouchlineFpl.Services;
 
@@ -9,13 +11,30 @@ namespace TouchlineFpl.Controllers;
 public class ApiController : ControllerBase
 {
     private readonly PlayerService _players;
+    private readonly UserService _users;
 
-    public ApiController(PlayerService players)
+    public ApiController(PlayerService players, UserService users)
     {
         _players = players;
+        _users = users;
+    }
+
+    // POST /api/auth/login -> returns JWT token as JSON
+    [AllowAnonymous]
+    [HttpPost("auth/login")]
+    public IActionResult Login([FromBody] LoginRequest body)
+    {
+        var token = _users.Login(body.Email, body.Password);
+        if (token == null)
+        {
+            return Unauthorized(new { error = "Invalid email or password." });
+        }
+
+        return Ok(new { token });
     }
 
     // 1. GET /api/players -> returns all players as JSON (200 OK)
+    [Authorize]
     [HttpGet("players")]
     public IActionResult All()
     {
@@ -24,6 +43,7 @@ public class ApiController : ControllerBase
     }
 
     // 2. GET /api/players/5 -> returns 1 player as JSON (200 OK or 404 Not Found)
+    [Authorize]
     [HttpGet("players/{id:long}")]
     public IActionResult One(long id)
     {
@@ -38,6 +58,7 @@ public class ApiController : ControllerBase
     }
 
     // 3. POST /api/players -> creates a player from JSON (201 Created)
+    [Authorize(Roles = "ADMIN")]
     [HttpPost("players")]
     public IActionResult Create([FromBody] Player p)
     {
@@ -46,6 +67,7 @@ public class ApiController : ControllerBase
     }
 
     // 4. PUT /api/players/5 -> updates an existing player from JSON (200 OK or 404)
+    [Authorize(Roles = "ADMIN")]
     [HttpPut("players/{id:long}")]
     public IActionResult Update(long id, [FromBody] Player p)
     {
@@ -60,6 +82,7 @@ public class ApiController : ControllerBase
     }
 
     // 5. DELETE /api/players/5 -> deletes a player (204 No Content, 409 Conflict, or 404)
+    [Authorize(Roles = "ADMIN")]
     [HttpDelete("players/{id:long}")]
     public IActionResult Delete(long id)
     {
@@ -77,8 +100,4 @@ public class ApiController : ControllerBase
             return NotFound(new { error = "Player not found." });
         }
     }
-
-    // TODO: After Member 1 merges UserService & JwtService, add:
-    // - [HttpPost("auth/login")] for JSON JWT login
-    // - [Authorize] on GET endpoints and [Authorize(Roles = "ADMIN")] on POST/PUT/DELETE
 }

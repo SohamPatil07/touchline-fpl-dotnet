@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - TouchlineFpl</title>
+    <title>@ViewData["Title"] - Touchline FPL</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -11,46 +11,75 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TouchlineFpl</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-sm tl-navbar mb-3">
+            <div class="container">
+                <a class="tl-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="tl-brand-icon">&#9917;</span>
+                    <span>TOUCHLINE<span class="tl-brand-dot">.</span></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end">
+                    <ul class="navbar-nav align-items-sm-center gap-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link tl-nav-link" href="/about">About</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" href="/players">Players</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" href="/about">About</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" href="/admin/users">Users</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" href="/admin/settings">League Settings</a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link tl-nav-link" href="/players">Players</a>
+                            </li>
+                            @if (User.IsInRole("USER"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link tl-nav-link" href="/team">My Team</a>
+                                </li>
+                            }
+                            @if (User.IsInRole("ADMIN"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link tl-nav-link" href="/admin/users">Users</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link tl-nav-link" href="/admin/settings">Settings</a>
+                                </li>
+                            }
+                            <li class="nav-item ms-sm-2">
+                                <form method="post" action="/logout" class="d-inline">
+                                    <button type="submit" class="btn-tl-outline btn-sm">Log out</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link tl-nav-link" href="/login">Log in</a>
+                            </li>
+                            <li class="nav-item ms-sm-2">
+                                <a class="btn-tl-yellow" href="/register">Sign up</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - TouchlineFpl - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="tl-footer">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span>&copy; 2026 Touchline FPL</span>
+            <a href="/about" class="text-decoration-none text-secondary">League Rules</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

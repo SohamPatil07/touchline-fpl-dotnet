@@ -44,6 +44,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     context.Token = cookieToken;
                 }
                 return Task.CompletedTask;
+            },
+            OnChallenge = context =>
+            {
+                if (!context.Request.Path.StartsWithSegments("/api"))
+                {
+                    context.HandleResponse();
+                    context.Response.Redirect("/login");
+                }
+                return Task.CompletedTask;
             }
         };
     });
@@ -65,6 +74,8 @@ builder.Services.AddScoped<FantasyTeamRepository>();
 builder.Services.AddScoped<AdminUserService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<TeamService>();
+builder.Services.AddScoped<TeamService>();
 
 var app = builder.Build();
 
